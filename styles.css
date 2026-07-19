@@ -1,0 +1,680 @@
+/*
+ * styles.css — Receitas da Casa
+ * Estética: cozinha americana anos 1950 — creme, vermelho cereja, verde-menta,
+ * amarelo-manteiga, marrom café. Cards imitam fichas de receita antigas
+ * (borda dupla fina) e o fundo tem um pontilhado sutil em CSS puro.
+ */
+
+/* ---------- Paleta ---------- */
+:root {
+  --papel: #FDF6E3;          /* fundo creme/marfim */
+  --papel-card: #FFFBEE;     /* fichas um tom acima do fundo */
+  --cereja: #C94F4F;
+  --cereja-escuro: #A93E3E;
+  --menta: #7FB09A;
+  --menta-escuro: #5E9080;
+  --manteiga: #F2C879;
+  --cafe: #5B4636;
+  --cafe-suave: #8A7360;     /* texto secundário */
+  --linha: #E3D5B8;          /* bordas discretas de inputs */
+  --pontilhado: rgba(91, 70, 54, 0.08);
+  --sombra: 0 2px 8px rgba(91, 70, 54, 0.12);
+}
+
+/* Dark mode: marrons quentes de cozinha à meia-luz, nunca preto puro. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papel: #2B211A;
+    --papel-card: #3A2D23;
+    --cereja: #D96A6A;
+    --cereja-escuro: #C25454;
+    --menta: #8FBFAA;
+    --menta-escuro: #79A995;
+    --manteiga: #E0B76A;
+    --cafe: #F0E4D0;
+    --cafe-suave: #C4B29C;
+    --linha: #55443A;
+    --pontilhado: rgba(240, 228, 208, 0.06);
+    --sombra: 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+
+html {
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--papel);
+  /* toalha pontilhada sutil, sem imagens */
+  background-image: radial-gradient(var(--pontilhado) 1.5px, transparent 1.5px);
+  background-size: 26px 26px;
+  color: var(--cafe);
+  font-family: Georgia, 'Times New Roman', 'Droid Serif', serif;
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  touch-action: manipulation;             /* mata o zoom por toque duplo no iOS */
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+  padding-bottom: calc(110px + env(safe-area-inset-bottom)); /* espaço p/ botão flutuante */
+}
+
+h1, h2, h3 { font-family: Georgia, 'Big Caslon', 'Times New Roman', serif; }
+
+button, input, textarea, select { font: inherit; color: inherit; }
+
+button { cursor: pointer; }
+
+/* ---------- Cabeçalho ---------- */
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: 0 -16px;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 0;
+  background-color: var(--papel);
+  background-image: radial-gradient(var(--pontilhado) 1.5px, transparent 1.5px);
+  background-size: 26px 26px;
+}
+
+.topo h1 {
+  margin: 4px 0 2px;
+  font-size: 28px;
+  text-align: center;
+  color: var(--cereja);
+  letter-spacing: 0.5px;
+}
+
+.topo .lema {
+  margin: 0 0 10px;
+  text-align: center;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--cafe-suave);
+}
+
+/* fita xadrez estilo toalha de mesa, feita só com gradientes */
+.fita-xadrez {
+  height: 12px;
+  margin: 0 -16px;
+  background-color: var(--papel);
+  background-image:
+    linear-gradient(90deg, rgba(201, 79, 79, 0.5) 50%, transparent 50%),
+    linear-gradient(rgba(201, 79, 79, 0.5) 50%, transparent 50%);
+  background-size: 12px 12px;
+}
+
+/* ---------- Barra de navegação das telas internas ---------- */
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) 0 8px;
+}
+
+.barra h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 21px;
+  color: var(--cereja);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.botao-icone {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--papel-card);
+  color: var(--cereja);
+  font-size: 18px;
+  font-family: inherit;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.botao-icone:active { transform: scale(0.94); }
+
+/* ---------- Busca e filtros ---------- */
+.busca {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid var(--linha);
+  border-radius: 24px;
+  background: var(--papel-card);
+  font-size: 17px;
+  outline: none;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.busca:focus { border-color: var(--menta); box-shadow: 0 0 0 3px rgba(127, 176, 154, 0.3); }
+
+.busca::placeholder { color: var(--cafe-suave); font-style: italic; }
+
+.chips {
+  display: flex;
+  gap: 8px;
+  margin: 12px -16px 4px;
+  padding: 2px 16px 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--cereja);
+  border-radius: 22px;
+  background: var(--papel-card);
+  color: var(--cereja);
+  font-size: 15px;
+  white-space: nowrap;
+  transition: background-color 180ms ease, color 180ms ease, transform 150ms ease;
+}
+
+.chip:active { transform: scale(0.95); }
+
+.chip.ativo { background: var(--cereja); color: var(--papel); }
+
+/* ---------- Cards da lista ---------- */
+.grade { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+
+.cartao {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px;
+  border: 2px solid var(--cereja);
+  border-radius: 16px;
+  outline: 1px solid var(--cereja);      /* segunda linha = ficha antiga */
+  outline-offset: -7px;
+  background: var(--papel-card);
+  box-shadow: var(--sombra);
+  text-align: left;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.cartao:active { transform: scale(0.98); }
+
+.cartao-foto {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--papel);
+}
+
+.cartao-foto svg { width: 100%; height: 100%; display: block; }
+
+.cartao-info { flex: 1; min-width: 0; }
+
+.cartao-titulo {
+  margin: 0 0 4px;
+  font-size: 19px;
+  line-height: 1.3;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.cartao-meta { font-size: 14px; color: var(--cafe-suave); }
+
+.cartao .estrela { font-size: 20px; color: var(--manteiga); flex-shrink: 0; }
+
+/* ---------- Botão flutuante ---------- */
+.fab {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 14px 22px;
+  border: none;
+  border-radius: 32px;
+  background: var(--cereja);
+  color: #FDF6E3;
+  font-size: 18px;
+  font-family: inherit;
+  box-shadow: 0 4px 14px rgba(91, 70, 54, 0.35);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.fab:active { transform: scale(0.95); background: var(--cereja-escuro); }
+
+/* ---------- Estado vazio e rodapé ---------- */
+.vazio { text-align: center; padding: 48px 24px 24px; color: var(--cafe-suave); }
+
+.vazio svg { width: 140px; height: 140px; margin-bottom: 8px; }
+
+.rodape {
+  margin-top: 28px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--cafe-suave);
+}
+
+.rodape button {
+  border: none;
+  background: none;
+  color: var(--cafe-suave);
+  font-size: 14px;
+  text-decoration: underline;
+  min-height: 44px;
+  padding: 8px;
+}
+
+/* ---------- Formulário (nova/editar) ---------- */
+.campo { margin-bottom: 20px; }
+
+.campo > label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--cafe-suave);
+  font-family: Verdana, Geneva, sans-serif;
+}
+
+.campo input[type="text"],
+.campo input[type="number"],
+.campo textarea,
+.campo select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--papel-card);
+  font-size: 17px;
+  outline: none;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.campo textarea { resize: none; overflow: hidden; line-height: 1.5; }
+
+.campo input:focus, .campo textarea:focus, .campo select:focus {
+  border-color: var(--menta);
+  box-shadow: 0 0 0 3px rgba(127, 176, 154, 0.3);
+}
+
+.campo select {
+  background-image: linear-gradient(45deg, transparent 50%, var(--cafe) 50%),
+    linear-gradient(135deg, var(--cafe) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 55%, calc(100% - 14px) 55%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 40px;
+}
+
+.linha-dupla { display: flex; gap: 12px; }
+
+.linha-dupla .campo { flex: 1; }
+
+.titulo-secao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 10px;
+  color: var(--cereja);
+  font-size: 20px;
+}
+
+.titulo-secao::after { content: ''; flex: 1; border-top: 2px dashed var(--linha); }
+
+/* Ingredientes e passos */
+.lista-editor { list-style: none; margin: 0 0 10px; padding: 0; }
+
+.lista-editor li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--papel-card);
+  border: 1px solid var(--linha);
+  padding: 6px;
+  transition: box-shadow 150ms ease;
+}
+
+.lista-editor li.arrastando {
+  box-shadow: 0 6px 16px rgba(91, 70, 54, 0.3);
+  position: relative;
+  z-index: 5;
+}
+
+.lista-editor input, .lista-editor textarea {
+  border: none !important;
+  background: transparent;
+  min-height: 44px;
+  padding: 10px 8px;
+  font-size: 17px;
+  outline: none;
+  width: 100%;
+  resize: none;
+  overflow: hidden;
+  line-height: 1.45;
+}
+
+.lista-editor .nome-ingrediente { flex: 1.6; min-width: 0; }
+
+.lista-editor .qtd-ingrediente { flex: 1; min-width: 0; border-left: 1px dashed var(--linha) !important; border-radius: 0; }
+
+.numero-passo {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  margin: 10px 0 0 4px;
+  border-radius: 50%;
+  background: var(--cereja);
+  color: #FDF6E3;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Verdana, sans-serif;
+}
+
+.alca {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: var(--cafe-suave);
+  font-size: 20px;
+  touch-action: none;    /* essencial: deixa o arrasto funcionar sem rolar a página */
+  cursor: grab;
+}
+
+.remover-item {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: var(--cereja);
+  font-size: 20px;
+}
+
+.botao-adicionar {
+  width: 100%;
+  min-height: 52px;
+  border: 2px dashed var(--menta-escuro);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--menta-escuro);
+  font-size: 17px;
+  font-family: inherit;
+  transition: background-color 180ms ease, transform 150ms ease;
+}
+
+.botao-adicionar:active { transform: scale(0.98); background: rgba(127, 176, 154, 0.15); }
+
+/* Foto no editor */
+.foto-preview {
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 2px solid var(--linha);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.aviso-salvo {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(6px);
+  z-index: 30;
+  padding: 8px 18px;
+  border-radius: 20px;
+  background: var(--menta);
+  color: #23352D;
+  font-size: 15px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.aviso-salvo.visivel { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.botao-perigo {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 30px;
+  border: 1px solid var(--cereja);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--cereja);
+  font-size: 16px;
+  font-family: inherit;
+}
+
+.botao-principal {
+  width: 100%;
+  min-height: 54px;
+  border: none;
+  border-radius: 14px;
+  background: var(--cereja);
+  color: #FDF6E3;
+  font-size: 18px;
+  font-family: inherit;
+  box-shadow: var(--sombra);
+  transition: transform 150ms ease;
+}
+
+.botao-principal:active { transform: scale(0.98); }
+
+/* ---------- Ficha da receita (visualização) ---------- */
+.ficha {
+  padding: 22px 18px;
+  border: 2px solid var(--cereja);
+  border-radius: 18px;
+  outline: 1px solid var(--cereja);
+  outline-offset: -8px;
+  background: var(--papel-card);
+  box-shadow: var(--sombra);
+}
+
+.ficha-titulo {
+  margin: 0 0 4px;
+  font-size: 28px;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--cereja);
+}
+
+.ficha-meta {
+  text-align: center;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--cafe-suave);
+  margin-bottom: 14px;
+}
+
+.ficha-foto {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.ficha h3 {
+  margin: 22px 0 10px;
+  font-size: 15px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--menta-escuro);
+  font-family: Verdana, Geneva, sans-serif;
+}
+
+.ficha h3::before, .ficha h3::after { content: ' ❧ '; color: var(--manteiga); }
+
+.lista-ingredientes { list-style: none; margin: 0; padding: 0; }
+
+.lista-ingredientes li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 7px 0;
+  font-size: 18px;
+}
+
+/* pontilhado entre nome e quantidade, como em cardápios antigos */
+.lista-ingredientes .pontos {
+  flex: 1;
+  min-width: 20px;
+  border-bottom: 2px dotted var(--linha);
+  transform: translateY(-4px);
+}
+
+.lista-ingredientes .qtd { color: var(--cafe-suave); white-space: nowrap; max-width: 55%; }
+
+.lista-passos { list-style: none; margin: 0; padding: 0; counter-reset: passo; }
+
+.lista-passos li {
+  counter-increment: passo;
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.lista-passos li::before {
+  content: counter(passo);
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cereja);
+  color: #FDF6E3;
+  font-size: 16px;
+  font-family: Verdana, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ficha-observacoes {
+  margin-top: 8px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(242, 200, 121, 0.22);
+  border: 1px dashed var(--manteiga);
+  font-style: italic;
+  white-space: pre-wrap;
+}
+
+/* Modo cozinhando: tudo maior, sem distração */
+.modo-cozinhando .lista-passos li { font-size: 24px; line-height: 1.6; padding: 16px 0; }
+.modo-cozinhando .lista-ingredientes li { font-size: 22px; padding: 10px 0; }
+.modo-cozinhando .ficha-titulo { font-size: 32px; }
+
+.botao-cozinhar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 20;
+  min-height: 54px;
+  padding: 12px 26px;
+  border: none;
+  border-radius: 28px;
+  background: var(--menta-escuro);
+  color: #FDF6E3;
+  font-size: 17px;
+  font-family: inherit;
+  box-shadow: 0 4px 14px rgba(91, 70, 54, 0.35);
+  transition: transform 150ms ease, background-color 180ms ease;
+}
+
+.botao-cozinhar:active { transform: translateX(-50%) scale(0.96); }
+
+.botao-cozinhar.ativo { background: var(--cereja); }
+
+/* ---------- Backup ---------- */
+.cartao-backup {
+  padding: 20px;
+  border: 2px solid var(--cereja);
+  border-radius: 16px;
+  outline: 1px solid var(--cereja);
+  outline-offset: -7px;
+  background: var(--papel-card);
+  margin-bottom: 18px;
+}
+
+.cartao-backup h3 { margin: 0 0 8px; color: var(--cereja); }
+
+.cartao-backup p { margin: 0 0 14px; font-size: 15px; color: var(--cafe-suave); }
+
+/* ---------- Aviso (toast) ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  top: calc(20px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  z-index: 40;
+  max-width: 90%;
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: var(--cafe);
+  color: var(--papel);
+  font-size: 16px;
+  text-align: center;
+  box-shadow: var(--sombra);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.toast.visivel { opacity: 1; }
+
+/* Acessibilidade: esconde visualmente mantendo para leitores de tela */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

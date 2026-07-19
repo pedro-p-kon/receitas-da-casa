@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <!-- viewport-fit=cover libera as safe areas do iPhone para o CSS (env(safe-area-inset-*)) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Receitas da Casa</title>
+  <meta name="description" content="Caderno de receitas da família — simples, retrô e 100% offline.">
+
+  <!-- Cor da barra do navegador/status (variante clara e escura) -->
+  <meta name="theme-color" content="#FDF6E3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#2B211A" media="(prefers-color-scheme: dark)">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Específico do iOS: instalável e em tela cheia via "Adicionar à Tela de Início" -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Receitas">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" aria-live="polite"></div>
+
+  <noscript>
+    <p style="padding: 2rem; text-align: center; font-family: Georgia, serif;">
+      O Receitas da Casa precisa de JavaScript para funcionar.
+    </p>
+  </noscript>
+
+  <script src="db.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
